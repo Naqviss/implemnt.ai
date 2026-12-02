@@ -1,0 +1,87 @@
+{
+  "name": "ActionItem",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Short action item title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the action item"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "Associated client"
+    },
+    "call_id": {
+      "type": "string",
+      "description": "ID of the call (GongCall or CallLog) that triggered this"
+    },
+    "call_type": {
+      "type": "string",
+      "enum": [
+        "gong",
+        "call_log"
+      ],
+      "description": "Which entity type the call_id refers to"
+    },
+    "triggered_by_keywords": {
+      "type": "array",
+      "description": "Risk keywords that triggered this action item",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk_category": {
+      "type": "string",
+      "enum": [
+        "timeline",
+        "communication",
+        "technical",
+        "budget",
+        "satisfaction",
+        "status",
+        "other"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_review",
+        "approved",
+        "rejected",
+        "sent_to_monday"
+      ],
+      "default": "pending_review"
+    },
+    "monday_item_id": {
+      "type": "string",
+      "description": "Monday.com item ID after sync"
+    },
+    "monday_board_id": {
+      "type": "string",
+      "description": "Monday.com board ID"
+    },
+    "approved_by": {
+      "type": "string"
+    },
+    "context_snippet": {
+      "type": "string",
+      "description": "Relevant transcript excerpt that triggered this"
+    }
+  },
+  "required": [
+    "title",
+    "client_id"
+  ]
+}

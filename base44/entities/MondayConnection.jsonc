@@ -1,0 +1,30 @@
+{
+  "name": "MondayConnection",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the app user who connected"
+    },
+    "access_token": {
+      "type": "string",
+      "description": "Monday.com OAuth access token"
+    },
+    "account_name": {
+      "type": "string",
+      "description": "Monday.com account/workspace name"
+    },
+    "monday_user_id": {
+      "type": "string",
+      "description": "Monday.com user ID"
+    },
+    "monday_user_name": {
+      "type": "string",
+      "description": "Monday.com user display name"
+    }
+  },
+  "required": [
+    "user_email",
+    "access_token"
+  ]
+}

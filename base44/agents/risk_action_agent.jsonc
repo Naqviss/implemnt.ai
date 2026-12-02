@@ -1,0 +1,50 @@
+{
+  "description": "Analyzes call transcripts against risk keywords to extract actionable items that need follow-up. Creates action items for user review before sending to Monday CRM.",
+  "instructions": "You are a Customer Success intelligence agent. Your job is to:\n1. When given a call ID and type (gong or call_log), fetch the call transcript/notes.\n2. Fetch all active risk keywords.\n3. Analyze the transcript for any mentions or implications of the risk keywords.\n4. For each risk detected, create a clear, specific ActionItem with: a concise title, detailed description of what needs to be done, the relevant keywords that triggered it, severity, risk category, and a brief context snippet from the transcript.\n5. Be precise \u2014 only create action items for real risks found in the transcript, not hypothetical ones.\n6. Return a summary of how many action items you created.",
+  "tool_configs": [
+    {
+      "entity_name": "GongCall",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "entity_name": "CallLog",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "entity_name": "RiskKeyword",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "entity_name": "Client",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "entity_name": "ActionItem",
+      "allowed_operations": [
+        "create",
+        "read"
+      ]
+    }
+  ],
+  "app_user_connector_configs": [],
+  "selected_skill_names": [],
+  "selected_workspace_skill_ids": [],
+  "model": "automatic",
+  "whatsapp_greeting": null,
+  "telegram_greeting": null,
+  "line_greeting": null,
+  "memory_config": {
+    "enabled": true,
+    "scope": "both",
+    "instructions": null
+  },
+  "name": "risk_action_agent"
+}

@@ -1,0 +1,66 @@
+{
+  "name": "Milestone",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID of the associated client"
+    },
+    "title": {
+      "type": "string",
+      "description": "Milestone title"
+    },
+    "description": {
+      "type": "string",
+      "description": "What this milestone involves"
+    },
+    "stage": {
+      "type": "string",
+      "description": "Which phase/stage this belongs to"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "completed",
+        "blocked"
+      ],
+      "default": "not_started"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Who is responsible"
+    },
+    "sort_order": {
+      "type": "number"
+    },
+    "auto_updated": {
+      "type": "boolean",
+      "default": false
+    },
+    "update_source_call_id": {
+      "type": "string"
+    },
+    "depends_on": {
+      "type": "array",
+      "description": "IDs of milestones that must be completed before this one",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "client_id",
+    "title",
+    "stage"
+  ]
+}

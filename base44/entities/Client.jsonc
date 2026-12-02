@@ -1,0 +1,116 @@
+{
+  "name": "Client",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Email domain of the tenant, e.g. acme.com"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the client/project"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Primary contact / project lead"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Email of the primary contact"
+    },
+    "logo_url": {
+      "type": "string"
+    },
+    "onboarding_stage": {
+      "type": "string",
+      "enum": [
+        "kickoff",
+        "configuration",
+        "integration",
+        "training",
+        "go_live",
+        "completed"
+      ],
+      "default": "kickoff"
+    },
+    "health_score": {
+      "type": "number"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "target_go_live": {
+      "type": "string",
+      "format": "date"
+    },
+    "arr": {
+      "type": "number",
+      "description": "Budget / ARR"
+    },
+    "project_owner": {
+      "type": "string",
+      "description": "Assigned project owner email"
+    },
+    "csm_owner": {
+      "type": "string",
+      "description": "Legacy: CSM owner email"
+    },
+    "team_members": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "template_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "monday_contact_id": {
+      "type": "string"
+    },
+    "monday_contact_name": {
+      "type": "string"
+    },
+    "monday_contact_email": {
+      "type": "string"
+    },
+    "monday_account_name": {
+      "type": "string"
+    },
+    "hubspot_contact_id": {
+      "type": "string"
+    },
+    "hubspot_deal_id": {
+      "type": "string"
+    },
+    "salesforce_contact_id": {
+      "type": "string"
+    },
+    "churnzero_account_id": {
+      "type": "string"
+    },
+    "churn_risk_score": {
+      "type": "number"
+    },
+    "churn_risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "last_hubspot_sync": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "company_name",
+    "contact_name"
+  ]
+}

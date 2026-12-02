@@ -1,0 +1,50 @@
+{
+  "name": "RiskKeyword",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Email domain of the tenant"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "The keyword or phrase to detect"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "timeline",
+        "communication",
+        "technical",
+        "budget",
+        "satisfaction",
+        "status",
+        "other"
+      ],
+      "default": "other"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "description": {
+      "type": "string"
+    },
+    "monday_status_value": {
+      "type": "string",
+      "description": "Monday.com status label to set when this keyword is detected (for 'status' category keywords)"
+    }
+  },
+  "required": [
+    "keyword"
+  ]
+}

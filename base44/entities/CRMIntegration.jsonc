@@ -1,0 +1,68 @@
+{
+  "name": "CRMIntegration",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Email domain of the tenant"
+    },
+    "name": {
+      "type": "string"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "hubspot",
+        "salesforce",
+        "churnzero",
+        "totango",
+        "planhat",
+        "vitally",
+        "custify",
+        "asana",
+        "monday",
+        "zapier",
+        "make",
+        "custom"
+      ],
+      "default": "custom"
+    },
+    "webhook_url": {
+      "type": "string"
+    },
+    "auth_header_name": {
+      "type": "string"
+    },
+    "auth_header_value": {
+      "type": "string"
+    },
+    "event_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "churn_risk",
+          "milestone_update",
+          "call_insights",
+          "task_update",
+          "onboarding_stage_change"
+        ]
+      }
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_sync": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "webhook_url"
+  ]
+}

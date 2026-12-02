@@ -1,0 +1,74 @@
+{
+  "name": "ExecutiveSummaryConfig",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Email domain of the tenant"
+    },
+    "name": {
+      "type": "string"
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly"
+      ],
+      "default": "weekly"
+    },
+    "day_of_week": {
+      "type": "string",
+      "enum": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ]
+    },
+    "day_of_month": {
+      "type": "number"
+    },
+    "send_time": {
+      "type": "string"
+    },
+    "data_points": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "project_overview",
+          "milestone_progress",
+          "overdue_milestones",
+          "risk_flags",
+          "health_scores",
+          "recent_calls",
+          "budget_summary"
+        ]
+      }
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_sent": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "name",
+    "recipients",
+    "frequency"
+  ]
+}

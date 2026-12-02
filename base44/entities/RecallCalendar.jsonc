@@ -1,0 +1,49 @@
+{
+  "name": "RecallCalendar",
+  "type": "object",
+  "properties": {
+    "recall_calendar_id": {
+      "type": "string",
+      "description": "Calendar ID from Recall AI"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Google account email connected"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "google_calendar",
+        "microsoft_outlook"
+      ],
+      "default": "google_calendar"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "connected",
+        "disconnected",
+        "error"
+      ],
+      "default": "connected"
+    },
+    "bot_name": {
+      "type": "string",
+      "description": "Name shown for the bot in meetings",
+      "default": "Notetaker"
+    },
+    "auto_record": {
+      "type": "boolean",
+      "default": true,
+      "description": "Automatically send bot to all meetings with video links"
+    },
+    "last_synced": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "recall_calendar_id",
+    "user_email"
+  ]
+}

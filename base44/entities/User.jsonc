@@ -1,0 +1,20 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "user"
+      ],
+      "default": "user"
+    },
+    "onboarding_tour_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has completed the interactive product tour"
+    }
+  },
+  "required": []
+}

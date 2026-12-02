@@ -1,0 +1,111 @@
+{
+  "name": "GongCall",
+  "type": "object",
+  "properties": {
+    "gong_call_id": {
+      "type": "string",
+      "description": "Unique ID from Gong"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "Associated client"
+    },
+    "title": {
+      "type": "string",
+      "description": "Call title from Gong"
+    },
+    "call_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the call happened"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Call duration"
+    },
+    "transcript": {
+      "type": "string",
+      "description": "Full call transcript from Gong"
+    },
+    "participants": {
+      "type": "string",
+      "description": "Call participants"
+    },
+    "ai_summary": {
+      "type": "string",
+      "description": "AI-generated call summary"
+    },
+    "extracted_milestones": {
+      "type": "array",
+      "description": "Milestones identified from the call",
+      "items": {
+        "type": "object",
+        "properties": {
+          "milestone_id": {
+            "type": "string"
+          },
+          "suggested_status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "structured_notes": {
+      "type": "string",
+      "description": "Formatted notes for documentation"
+    },
+    "crm_updates": {
+      "type": "array",
+      "description": "Suggested CRM field updates",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "current_value": {
+            "type": "string"
+          },
+          "suggested_value": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_review",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending_review",
+      "description": "Approval status"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Email of CSM who approved"
+    },
+    "approved_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was approved"
+    },
+    "synced_to_crm": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether synced to CRM"
+    }
+  },
+  "required": [
+    "gong_call_id",
+    "client_id",
+    "title"
+  ]
+}

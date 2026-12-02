@@ -1,0 +1,52 @@
+{
+  "name": "MilestoneComment",
+  "type": "object",
+  "properties": {
+    "milestone_id": {
+      "type": "string",
+      "description": "ID of the milestone this comment belongs to"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "Client this comment is associated with"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Display name of the commenter"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Email of the commenter"
+    },
+    "content": {
+      "type": "string",
+      "description": "Comment text"
+    },
+    "is_internal": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, only visible to CSMs, not to the client"
+    },
+    "mentions": {
+      "type": "array",
+      "description": "People tagged in this comment",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string",
+            "description": "client or csm"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "milestone_id",
+    "client_id",
+    "content"
+  ]
+}
