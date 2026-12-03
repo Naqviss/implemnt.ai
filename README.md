@@ -1,39 +1,25 @@
-**Welcome to your Base44 project** 
+# Implemnt
 
-**About**
+The frontend runs on Next.js and uses Base44 for authentication, data, and backend functions. The existing React Router routes are served through a Next.js catch-all page.
 
-View and Edit  your app on [Base44.com](http://Base44.com) 
+## Local development
 
-This project contains everything you need to run your app locally.
+Use Node.js 20.9 or later.
 
-**Edit the code in your local development environment**
+1. Run `npm install`.
+2. Create `.env.local` with the following values from your Base44 project.
 
-Any change pushed to the repo will also be reflected in the Base44 Builder.
+   ```dotenv
+   NEXT_PUBLIC_BASE44_APP_ID=your_app_id
+   NEXT_PUBLIC_BASE44_APP_BASE_URL=https://your-app.base44.app
+   ```
 
-**Prerequisites:** 
+   If you have an existing Vite environment file, rename the `VITE_BASE44_*` variables to `NEXT_PUBLIC_BASE44_*`. Set `NEXT_PUBLIC_BASE44_FUNCTIONS_VERSION` if your project uses a specific functions version.
 
-1. Clone the repository using the project's Git URL 
-2. Navigate to the project directory
-3. Install dependencies: `npm install`
-4. Create an `.env.local` file and set the right environment variables
+3. Run `npm run dev` and open http://localhost:3000.
 
-```
-VITE_BASE44_APP_ID=your_app_id
-VITE_BASE44_APP_BASE_URL=your_backend_url
+Next.js forwards requests under `/api/apps` and `/api/app-logs` to the configured Base44 origin.
 
-e.g.
-VITE_BASE44_APP_ID=cbef744a8545c389ef439ea6
-VITE_BASE44_APP_BASE_URL=https://my-to-do-list-81bfaad7.base44.app
-```
+## Production
 
-Run the app: `npm run dev`
-
-**Publish your changes**
-
-Open [Base44.com](http://Base44.com) and click on Publish.
-
-**Docs & Support**
-
-Documentation: [https://docs.base44.com/Integrations/Using-GitHub](https://docs.base44.com/Integrations/Using-GitHub)
-
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+Set the same environment variables before running `npm run build`, then run `npm start` on a Next.js host. If the frontend domain changes, update the registered OAuth redirect URLs and webhook endpoints that use it.
