@@ -6,7 +6,6 @@ export default function NextApp({ Component, pageProps }) {
     <>
       <Head>
         <title>Implemnt - AI-Powered Customer Success Platform</title>
-        <link rel="icon" type="image/svg+xml" href="https://base44.com/logo_v2.svg" />
       </Head>
       <Component {...pageProps} />
       <noscript>

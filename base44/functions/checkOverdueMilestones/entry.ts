@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
 
     // Fetch all non-completed milestones
     const allMilestones = await base44.asServiceRole.entities.Milestone.list();
-    const overdue = allMilestones.filter(m =>
+    const overdue = allMilestones?.filter(m =>
       m.due_date &&
       m.due_date < todayStr &&
       m.status !== 'completed'

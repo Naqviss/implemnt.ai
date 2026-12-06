@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +30,7 @@ export default function MilestoneEditDialog({ milestone, open, onOpenChange, onS
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.entities.Milestone.update(milestone.id, {
+    await appClient.entities.Milestone.update(milestone.id, {
       ...form,
       depends_on: form.depends_on,
       sort_order: form.sort_order !== '' ? Number(form.sort_order) : undefined,
@@ -125,11 +125,11 @@ export default function MilestoneEditDialog({ milestone, open, onOpenChange, onS
             />
           </div>
 
-          {allMilestones.filter(m => m.id !== milestone?.id).length > 0 && (
+          {allMilestones?.filter(m => m.id !== milestone?.id).length > 0 && (
             <div>
               <Label>Depends On (blocks this until complete)</Label>
               <div className="mt-1 space-y-1 max-h-36 overflow-y-auto border border-input rounded-md p-2">
-                {allMilestones.filter(m => m.id !== milestone?.id).map(m => (
+                {allMilestones?.filter(m => m.id !== milestone?.id).map(m => (
                   <label key={m.id} className="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
                     <input
                       type="checkbox"

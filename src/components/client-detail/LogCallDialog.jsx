@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Loader2, Zap, Sparkles } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { toast } from 'sonner';
 
 export default function LogCallDialog({ open, onOpenChange, clientId, client, milestones, onCallLogged }) {
@@ -23,7 +23,7 @@ export default function LogCallDialog({ open, onOpenChange, clientId, client, mi
     setProcessing(true);
 
     // Fetch active risk keywords
-    const riskKeywords = await base44.entities.RiskKeyword.filter({ active: true });
+    const riskKeywords = await appClient.entities.RiskKeyword.filter({ active: true });
     const keywordList = riskKeywords.map(k => k.keyword).join(', ');
 
     // Build context for AI
@@ -32,7 +32,7 @@ export default function LogCallDialog({ open, onOpenChange, clientId, client, mi
     ).join('\n');
 
     // Call AI to analyze notes and generate updates
-    const aiResponse = await base44.integrations.Core.InvokeLLM({
+    const aiResponse = await appClient.integrations.Core.InvokeLLM({
       prompt: `You are a Customer Success AI assistant. Analyze these call notes from a client onboarding call and determine:
 1. A concise summary of the call (2-3 sentences)
 2. Action items extracted from the notes
@@ -108,7 +108,7 @@ If you find them, extract the keyword, the surrounding context (1-2 sentences ex
       };
     });
 
-    const callLog = await base44.entities.CallLog.create({
+    const callLog = await appClient.entities.CallLog.create({
       client_id: clientId,
       title: form.title,
       call_date: form.call_date,
@@ -125,7 +125,7 @@ If you find them, extract the keyword, the surrounding context (1-2 sentences ex
     // Apply milestone updates
     for (const update of aiResponse.milestone_updates || []) {
       if (update.milestone_id) {
-        await base44.entities.Milestone.update(update.milestone_id, {
+        await appClient.entities.Milestone.update(update.milestone_id, {
           status: update.new_status,
           auto_updated: true,
           update_source_call_id: callLog.id,
@@ -139,7 +139,7 @@ If you find them, extract the keyword, the surrounding context (1-2 sentences ex
     if (aiResponse.suggested_health_score) clientUpdate.health_score = aiResponse.suggested_health_score;
     if (aiResponse.suggested_stage) clientUpdate.onboarding_stage = aiResponse.suggested_stage;
     if (Object.keys(clientUpdate).length > 0) {
-      await base44.entities.Client.update(clientId, clientUpdate);
+      await appClient.entities.Client.update(clientId, clientUpdate);
     }
 
     const riskCount = aiResponse.risk_flags?.length || 0;

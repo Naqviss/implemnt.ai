@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { CheckCircle2, Loader2, Link2, Unlink, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ function MondayConnectCard() {
   const [working, setWorking] = useState(false);
 
   const fetchStatus = async () => {
-    const res = await base44.functions.invoke('mondayOAuth', { action: 'get_status' });
+    const res = await appClient.functions.invoke('mondayOAuth', { action: 'get_status' });
     setStatus(res.data);
   };
 
@@ -21,12 +21,13 @@ function MondayConnectCard() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     if (code) {
-      window.history.replaceState({}, '', window.location.pathname);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
       setWorking(true);
-      const redirectUri = window.location.origin + window.location.pathname;
-      base44.functions.invoke('mondayOAuth', {
+      const redirectUri = new URL('/integrations', window.location.origin).href;
+      appClient.functions.invoke('mondayOAuth', {
         action: 'exchange_code',
         code,
+        state: params.get('state'),
         redirect_uri: redirectUri,
       }).then(res => {
         if (res.data.success) { toast.success('Monday.com connected!'); }
@@ -39,15 +40,24 @@ function MondayConnectCard() {
     }
   }, []);
 
-  const handleConnect = () => {
-    const redirectUri = window.location.origin + window.location.pathname;
-    const authUrl = `https://auth.monday.com/oauth2/authorize?client_id=e5e979195e61cc954302a015dd908c5f&redirect_uri=${encodeURIComponent(redirectUri)}`;
-    window.location.href = authUrl;
+  const handleConnect = async () => {
+    setWorking(true);
+    try {
+      const { data } = await appClient.functions.invoke('mondayOAuth', {
+        action: 'get_auth_url',
+        redirect_uri: new URL('/integrations', window.location.origin).href,
+      });
+      if (!data.auth_url) throw new Error(data.error || 'Could not start authorization.');
+      window.location.assign(data.auth_url);
+    } catch (error) {
+      toast.error(error.message);
+      setWorking(false);
+    }
   };
 
   const handleDisconnect = async () => {
     setWorking(true);
-    await base44.functions.invoke('mondayOAuth', { action: 'disconnect' });
+    await appClient.functions.invoke('mondayOAuth', { action: 'disconnect' });
     toast.success('Monday.com disconnected');
     setStatus({ connected: false });
     setWorking(false);
@@ -70,7 +80,7 @@ function MondayConnectCard() {
         ) : (
           <div>
             <p className="text-xs text-slate-400">Not connected</p>
-            <p className="text-[10px] text-slate-300 mt-0.5 break-all">Redirect URI: {window.location.origin + window.location.pathname}</p>
+            <p className="text-[10px] text-slate-300 mt-0.5 break-all">Redirect URI: {new URL('/integrations', window.location.origin).href}</p>
           </div>
         )}
       </div>

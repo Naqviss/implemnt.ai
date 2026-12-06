@@ -85,9 +85,9 @@ Deno.serve(async (req) => {
 
       if (sections.includes('milestone_progress')) {
         const total = milestones.length;
-        const done = milestones.filter(m => m.status === 'completed').length;
-        const inProg = milestones.filter(m => m.status === 'in_progress').length;
-        const blocked = milestones.filter(m => m.status === 'blocked').length;
+        const done = milestones?.filter(m => m.status === 'completed').length;
+        const inProg = milestones?.filter(m => m.status === 'in_progress').length;
+        const blocked = milestones?.filter(m => m.status === 'blocked').length;
         const pct = total ? Math.round((done / total) * 100) : 0;
         html += `
           <h2 style="color: #4f46e5; font-size: 16px; margin: 0 0 12px; border-bottom: 2px solid #e0e7ff; padding-bottom: 6px;">🎯 Milestone Progress</h2>
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       }
 
       if (sections.includes('overdue_milestones')) {
-        const overdue = milestones.filter(m => m.due_date && m.due_date < todayStr && m.status !== 'completed');
+        const overdue = milestones?.filter(m => m.due_date && m.due_date < todayStr && m.status !== 'completed');
         html += `
           <h2 style="color: #4f46e5; font-size: 16px; margin: 0 0 12px; border-bottom: 2px solid #e0e7ff; padding-bottom: 6px;">🔴 Overdue Milestones</h2>
           ${overdue.length === 0

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 
 const STEPS = [
   {
@@ -198,7 +198,7 @@ export default function ProductTour({ onComplete }) {
   const handlePrev = () => setStepIndex(s => s - 1);
 
   const finishTour = async () => {
-    await base44.auth.updateMe({ onboarding_tour_completed: true });
+    await appClient.auth.updateMe({ onboarding_tour_completed: true });
     onComplete();
   };
 

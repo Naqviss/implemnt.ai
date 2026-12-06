@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Zap, Bot, AlertTriangle, BarChart3, CheckCircle2, ArrowRight, Calendar, Users, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 
 const features = [
   {
@@ -53,13 +53,13 @@ export default function Landing() {
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    base44.auth.isAuthenticated().then(authed => {
+    appClient.auth.isAuthenticated().then(authed => {
       if (authed) navigate('/dashboard');
     });
   }, []);
 
   const handleSignUp = () => {
-    base44.auth.redirectToLogin(window.location.origin + '/dashboard');
+    appClient.auth.redirectToLogin(window.location.origin + '/dashboard');
   };
 
   return (

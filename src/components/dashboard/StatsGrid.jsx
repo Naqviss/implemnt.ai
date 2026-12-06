@@ -7,7 +7,7 @@ export default function StatsGrid({ clients, milestones }) {
   const avgHealth = clients.length > 0
     ? Math.round(clients.reduce((sum, c) => sum + (c.health_score || 0), 0) / clients.length)
     : 0;
-  const blockedMilestones = milestones.filter(m => m.status === 'blocked').length;
+  const blockedMilestones = milestones?.filter(m => m.status === 'blocked').length;
 
   const stats = [
     {

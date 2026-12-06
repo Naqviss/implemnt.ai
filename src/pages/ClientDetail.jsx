@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Loader2, Calendar, DollarSign, Mail, User, Pencil, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 import TimelineView from '../components/client-detail/TimelineView';
 import CallLogCard from '../components/client-detail/CallLogCard';
 
@@ -21,26 +22,26 @@ export default function ClientDetail() {
 
   const { data: client, isLoading: loadingClient } = useQuery({
     queryKey: ['client', clientId],
-    queryFn: () => base44.entities.Client.filter({ id: clientId }).then(r => r[0]),
+    queryFn: () => appClient.entities.Client.filter({ id: clientId }).then(r => r[0]),
     enabled: !!clientId,
   });
 
   const { data: milestones = [], isLoading: loadingMilestones } = useQuery({
     queryKey: ['milestones', clientId],
-    queryFn: () => base44.entities.Milestone.filter({ client_id: clientId }, 'sort_order'),
+    queryFn: () => appClient.entities.Milestone.filter({ client_id: clientId }, 'sort_order'),
     enabled: !!clientId,
   });
 
   const { data: calls = [], isLoading: loadingCalls } = useQuery({
     queryKey: ['calls', clientId],
-    queryFn: () => base44.entities.CallLog.filter({ client_id: clientId }, '-call_date'),
+    queryFn: () => appClient.entities.CallLog.filter({ client_id: clientId }, '-call_date'),
     enabled: !!clientId,
   });
 
 
 
   const handleUpdateMilestoneStatus = async (milestoneId, newStatus) => {
-    await base44.entities.Milestone.update(milestoneId, {
+    await appClient.entities.Milestone.update(milestoneId, {
       status: newStatus,
       auto_updated: false,
       completed_date: newStatus === 'completed' ? new Date().toISOString().split('T')[0] : undefined,
@@ -49,6 +50,23 @@ export default function ClientDetail() {
   };
 
 
+
+  const openPortal = async () => {
+    const tab = window.open('', '_blank');
+    if (!tab) {
+      toast.error('Allow pop-ups to open the client portal.');
+      return;
+    }
+    tab.opener = null;
+    try {
+      const { data } = await appClient.functions.invoke('createPortalLink', { client_id: clientId });
+      if (!data.path) throw new Error(data.error || 'Could not create the portal link.');
+      tab.location.replace(data.path);
+    } catch (error) {
+      tab.close();
+      toast.error(error.message);
+    }
+  };
 
   const isLoading = loadingClient || loadingMilestones || loadingCalls;
 
@@ -71,7 +89,7 @@ export default function ClientDetail() {
     );
   }
 
-  const completedMilestones = milestones.filter(m => m.status === 'completed').length;
+  const completedMilestones = milestones?.filter(m => m.status === 'completed').length;
   const totalMilestones = milestones.length;
   const progress = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
 
@@ -103,7 +121,7 @@ export default function ClientDetail() {
               <Pencil className="w-3.5 h-3.5" />
               Edit
             </Button>
-            <Button variant="outline" size="sm" onClick={() => window.open(`/ClientPortal?id=${clientId}`, '_blank')} className="gap-1.5">
+            <Button variant="outline" size="sm" onClick={openPortal} className="gap-1.5">
               <ExternalLink className="w-3.5 h-3.5" />
               Client Portal
             </Button>

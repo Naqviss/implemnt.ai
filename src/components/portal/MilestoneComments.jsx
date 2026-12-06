@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useState, useRef } from 'react';
+import { appClient } from '@/api/appClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, Send, AtSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,8 +29,8 @@ export default function MilestoneComments({ milestoneId, clientId, teamMembers }
   const queryClient = useQueryClient();
 
   const { data: comments = [] } = useQuery({
-    queryKey: ['comments', milestoneId],
-    queryFn: () => base44.functions.invoke('getMilestoneComments', { milestone_id: milestoneId }).then(r => r.data.comments),
+    queryKey: ['comments', clientId, milestoneId],
+    queryFn: () => appClient.functions.invoke('getMilestoneComments', { milestone_id: milestoneId, client_id: clientId }).then(r => r.data.comments),
     enabled: expanded,
   });
 
@@ -69,18 +69,23 @@ export default function MilestoneComments({ milestoneId, clientId, teamMembers }
   const handleSubmit = async () => {
     if (!content.trim() || !authorName.trim()) return;
     setSubmitting(true);
-    await base44.functions.invoke('addMilestoneComment', {
-      milestone_id: milestoneId,
-      client_id: clientId,
-      author_name: authorName,
-      content,
-      mentions,
-    });
-    setContent('');
-    setMentions([]);
-    queryClient.invalidateQueries({ queryKey: ['comments', milestoneId] });
-    setSubmitting(false);
-    toast.success('Comment posted');
+    try {
+      await appClient.functions.invoke('addMilestoneComment', {
+        milestone_id: milestoneId,
+        client_id: clientId,
+        author_name: authorName,
+        content,
+        mentions,
+      });
+      setContent('');
+      setMentions([]);
+      queryClient.invalidateQueries({ queryKey: ['comments', clientId, milestoneId] });
+      toast.success('Comment posted');
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

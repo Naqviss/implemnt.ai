@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,11 +26,11 @@ export default function RiskKeywords() {
   const { data: keywords = [], isLoading } = useQuery({
     queryKey: ['risk-keywords', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.RiskKeyword.filter({ tenant_id }, '-created_date'),
+    queryFn: () => appClient.entities.RiskKeyword.filter({ tenant_id }, '-created_date'),
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.RiskKeyword.create({ ...data, tenant_id }),
+    mutationFn: (data) => appClient.entities.RiskKeyword.create({ ...data, tenant_id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['risk-keywords'] });
       setShowNew(false);
@@ -40,7 +40,7 @@ export default function RiskKeywords() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.RiskKeyword.update(id, data),
+    mutationFn: ({ id, data }) => appClient.entities.RiskKeyword.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['risk-keywords'] });
       toast.success('Keyword updated');
@@ -48,7 +48,7 @@ export default function RiskKeywords() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.RiskKeyword.delete(id),
+    mutationFn: (id) => appClient.entities.RiskKeyword.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['risk-keywords'] });
       toast.success('Keyword deleted');

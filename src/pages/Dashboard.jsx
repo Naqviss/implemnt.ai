@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery } from '@tanstack/react-query';
 import StatsGrid from '../components/dashboard/StatsGrid';
 import ClientCard from '../components/dashboard/ClientCard';
@@ -14,18 +14,18 @@ export default function Dashboard() {
 
   const { data: currentUser } = useQuery({
     queryKey: ['me'],
-    queryFn: () => base44.auth.me(),
+    queryFn: () => appClient.auth.me(),
   });
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     enabled: !!currentUser && isReady,
     queryKey: ['clients', tenant_id],
-    queryFn: () => base44.entities.Client.filter({ tenant_id, project_owner: currentUser?.email }, '-created_date'),
+    queryFn: () => appClient.entities.Client.filter({ tenant_id, project_owner: currentUser?.email }, '-created_date'),
   });
 
   const { data: milestones = [], isLoading: loadingMilestones } = useQuery({
     queryKey: ['milestones'],
-    queryFn: () => base44.entities.Milestone.list(),
+    queryFn: () => appClient.entities.Milestone.list(),
   });
 
   const isLoading = loadingClients || loadingMilestones;

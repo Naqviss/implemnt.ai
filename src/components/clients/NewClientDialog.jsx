@@ -1,7 +1,8 @@
+import { toast } from 'sonner';
 import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,7 +30,7 @@ export default function NewClientDialog({ open, onOpenChange, onSave }) {
   const { data: templates = [] } = useQuery({
     queryKey: ['templates', tenant_id],
     enabled: !!tenant_id,
-    queryFn: () => base44.entities.ProjectTemplate.filter({ tenant_id }),
+    queryFn: () => appClient.entities.ProjectTemplate.filter({ tenant_id }),
   });
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [form, setForm] = useState({
@@ -55,16 +56,22 @@ export default function NewClientDialog({ open, onOpenChange, onSave }) {
     const milestones = template?.default_milestones?.length
       ? template.default_milestones
       : defaultMilestones;
-    await onSave(
-      { ...form, arr: form.arr ? Number(form.arr) : undefined, template_id: selectedTemplate || undefined,
-        monday_contact_id: form.monday_contact_id || undefined,
-        monday_contact_name: form.monday_contact_name || undefined,
-        monday_contact_email: form.monday_contact_email || undefined,
-        monday_account_name: form.monday_account_name || undefined,
-      },
-      milestones
-    );
-    setSaving(false);
+    try {
+      await onSave(
+        { ...form, arr: form.arr ? Number(form.arr) : undefined, template_id: selectedTemplate || undefined,
+          monday_contact_id: form.monday_contact_id || undefined,
+          monday_contact_name: form.monday_contact_name || undefined,
+          monday_contact_email: form.monday_contact_email || undefined,
+          monday_account_name: form.monday_account_name || undefined,
+        },
+        milestones
+      );
+    } catch (error) {
+      toast.error(error.message);
+      return;
+    } finally {
+      setSaving(false);
+    }
     setForm({
       company_name: '', contact_name: '', contact_email: '',
       onboarding_stage: 'kickoff', health_score: 80,

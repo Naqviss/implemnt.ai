@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -21,7 +21,7 @@ export default function GongImportDialog({ open, onOpenChange, clientId, client,
 
     const milestoneList = milestones.map(m => `ID: ${m.id}, Title: "${m.title}", Stage: ${m.stage}, Status: ${m.status}`).join('\n');
 
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await appClient.integrations.Core.InvokeLLM({
       prompt: `You are a Customer Success analyst. Analyze this Gong call transcript for a SaaS onboarding call with ${client?.company_name || 'the client'}.
 
 Transcript:
@@ -49,7 +49,7 @@ Return a JSON object with:
     });
 
     const callDate = new Date().toISOString();
-    await base44.entities.GongCall.create({
+    await appClient.entities.GongCall.create({
       gong_call_id: `manual-${Date.now()}`,
       client_id: clientId,
       title: title || `Call with ${client?.company_name || 'Client'}`,

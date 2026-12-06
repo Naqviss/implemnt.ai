@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, RefreshCw, Settings, Loader2, ExternalLink, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,20 +26,20 @@ export default function ChurnRisk() {
   const { data: clients = [], isLoading } = useQuery({
     queryKey: ['clients-churn', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.Client.filter({ tenant_id }, '-churn_risk_score'),
+    queryFn: () => appClient.entities.Client.filter({ tenant_id }, '-churn_risk_score'),
   });
 
   const handleSyncAll = async () => {
     setSyncing(true);
     setSyncResult(null);
-    const res = await base44.functions.invoke('syncChurnRiskToHubspot', {});
+    const res = await appClient.functions.invoke('syncChurnRiskToHubspot', {});
     setSyncResult(res.data);
     queryClient.invalidateQueries({ queryKey: ['clients-churn'] });
     setSyncing(false);
   };
 
   const handleSyncOne = async (clientId) => {
-    await base44.functions.invoke('syncChurnRiskToHubspot', { client_id: clientId });
+    await appClient.functions.invoke('syncChurnRiskToHubspot', { client_id: clientId });
     queryClient.invalidateQueries({ queryKey: ['clients-churn'] });
   };
 

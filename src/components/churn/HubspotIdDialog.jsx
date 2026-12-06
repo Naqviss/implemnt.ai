@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,7 +49,7 @@ export default function HubspotIdDialog({ client, open, onOpenChange, onSaved })
     setSaving(true);
     const update = {};
     ALL_KEYS.forEach(k => { update[k] = values[k]?.trim() || null; });
-    await base44.entities.Client.update(client.id, update);
+    await appClient.entities.Client.update(client.id, update);
     toast.success('CRM IDs saved');
     onSaved();
     setSaving(false);

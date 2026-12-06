@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Brain, TrendingUp, TrendingDown, AlertTriangle, CheckCircle2, Loader2, ChevronDown, ChevronUp, RefreshCw, Minus, Send, ExternalLink } from 'lucide-react';
@@ -173,18 +173,18 @@ export default function CallInsights() {
 
   const { data: calls = [], isLoading } = useQuery({
     queryKey: ['call-logs-insights'],
-    queryFn: () => base44.entities.CallLog.list('-call_date', 100),
+    queryFn: () => appClient.entities.CallLog.list('-call_date', 100),
   });
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients-light', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.Client.filter({ tenant_id }, '-created_date', 100),
+    queryFn: () => appClient.entities.Client.filter({ tenant_id }, '-created_date', 100),
   });
 
   const handleAnalyze = async (id) => {
     setAnalyzing(id);
-    const res = await base44.functions.invoke('analyzeCallTranscript', { call_log_id: id });
+    const res = await appClient.functions.invoke('analyzeCallTranscript', { call_log_id: id });
     if (res.data?.ok) {
       toast.success('Analysis complete');
       queryClient.invalidateQueries({ queryKey: ['call-logs-insights'] });

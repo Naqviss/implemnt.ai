@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
-import { appParams } from '@/lib/app-params';
+import { appClient } from '@/api/appClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Loader2, Plus, Trash2, CheckCircle2, AlertCircle, Settings, RefreshCw, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,11 +17,11 @@ function ConnectDialog({ open, onOpenChange, onConnected }) {
 
   const handleConnect = async () => {
     setLoading(true);
-    const returnUrl = window.location.href.split('?')[0];
+    const returnUrl = new URL('/calendarbots', window.location.origin).href;
     // Use the app page itself as redirect_uri (GET), then exchange code via POST
     const redirectUri = returnUrl;
 
-    const res = await base44.functions.invoke('recallCalendarOAuth', {
+    const res = await appClient.functions.invoke('recallCalendarOAuth', {
       action: 'get_auth_url',
       redirect_uri: redirectUri,
       return_url: returnUrl,
@@ -81,12 +80,17 @@ function SettingsDialog({ calendar, open, onOpenChange, onSaved }) {
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.functions.invoke('recallCalendarOAuth', {
+    const { data } = await appClient.functions.invoke('recallCalendarOAuth', {
       action: 'update_settings',
       calendar_entity_id: calendar.id,
       bot_name: botName,
       auto_record: autoRecord,
     });
+    if (data.error) {
+      setSaving(false);
+      toast.error(data.error);
+      return;
+    }
     setSaving(false);
     toast.success('Settings saved');
     onSaved();
@@ -133,12 +137,12 @@ export default function CalendarBots() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    base44.auth.me().then(user => setCurrentUser(user)).catch(() => {});
+    appClient.auth.me().then(user => setCurrentUser(user)).catch(() => {});
   }, []);
 
   const handleSyncCalls = async () => {
     setSyncing(true);
-    const res = await base44.functions.invoke('syncRecallCalls', {});
+    const res = await appClient.functions.invoke('syncRecallCalls', {});
     if (res.data?.ok) {
       const { created, updated } = res.data;
       const parts = [];
@@ -156,13 +160,14 @@ export default function CalendarBots() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const error = params.get('error');
-    const returnUrl = window.location.href.split('?')[0];
+    const returnUrl = new URL('/calendarbots', window.location.origin).href;
 
     if (code) {
-      window.history.replaceState({}, '', window.location.pathname);
-      base44.functions.invoke('recallCalendarOAuth', {
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+      appClient.functions.invoke('recallCalendarOAuth', {
         action: 'exchange_code',
         code,
+        state: params.get('state'),
         redirect_uri: returnUrl,
       }).then(res => {
         if (res.data?.success) {
@@ -176,25 +181,28 @@ export default function CalendarBots() {
 
     if (error) {
       toast.error('Connection failed: ' + error);
-      window.history.replaceState({}, '', window.location.pathname);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
     }
   }, []);
 
   const { data: calendars = [], isLoading } = useQuery({
     queryKey: ['recall-calendars', currentUser?.email],
     queryFn: () => currentUser
-      ? base44.entities.RecallCalendar.filter({ user_email: currentUser.email }, '-created_date')
+      ? appClient.entities.RecallCalendar.filter({ user_email: currentUser.email }, '-created_date')
       : [],
     enabled: !!currentUser,
   });
 
   const handleDisconnect = async (cal) => {
     if (!confirm(`Disconnect ${cal.user_email}?`)) return;
-    await base44.functions.invoke('recallCalendarOAuth', {
+    const { data } = await appClient.functions.invoke('recallCalendarOAuth', {
       action: 'disconnect',
       calendar_entity_id: cal.id,
-      recall_calendar_id: cal.recall_calendar_id,
     });
+    if (data.error) {
+      toast.error(data.error);
+      return;
+    }
     queryClient.invalidateQueries({ queryKey: ['recall-calendars'] });
     toast.success('Calendar disconnected');
   };
@@ -231,7 +239,7 @@ export default function CalendarBots() {
           <a href="https://api.recall.ai/dashboard/" target="_blank" rel="noopener noreferrer" className="underline">Recall dashboard</a>:
         </p>
         <code className="block bg-white border border-indigo-200 rounded px-3 py-2 text-xs text-indigo-900 break-all select-all">
-          {`${window.location.origin}/api/apps/69b5a927315d9ceb787257bf/functions/recallCalendarWebhook`}
+          {`${window.location.origin}/api/webhooks/recall`}
         </code>
         <p className="text-xs text-indigo-600 mt-1.5">Subscribe to: <strong>calendar.sync_events</strong>, <strong>calendar.updated</strong>, <strong>bot.done</strong>, and <strong>transcript.done</strong></p>
       </div>

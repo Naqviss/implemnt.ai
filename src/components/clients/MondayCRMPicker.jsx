@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Search, Loader2, X, ChevronDown, User, Building2, ExternalLink } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
@@ -17,7 +17,7 @@ export default function MondayCRMPicker({ value, onChange }) {
     if (allResults !== null) return;
     setLoading(true);
     try {
-      const res = await base44.functions.invoke('searchMondayContacts', { query: '' });
+      const res = await appClient.functions.invoke('searchMondayContacts', { query: '' });
       if (res.data?.error?.includes('not connected')) {
         setNotConnected(true);
         setAllResults([]);

@@ -38,7 +38,7 @@ export default function TimelineView({ milestones, onUpdateStatus, onMilestoneSa
 
   const getStageProgress = (stageMilestones) => {
     if (stageMilestones.length === 0) return 0;
-    const completed = stageMilestones.filter(m => m.status === 'completed').length;
+    const completed = stageMilestones?.filter(m => m.status === 'completed').length;
     return Math.round((completed / stageMilestones.length) * 100);
   };
 

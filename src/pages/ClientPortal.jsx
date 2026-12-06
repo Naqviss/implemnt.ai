@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Circle, Loader2, Ban, Lock, Users, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import MilestoneComments from '../components/portal/MilestoneComments';
 
 async function fetchPortalData(clientId) {
-  const res = await base44.functions.invoke('getClientPortalData', { client_id: clientId });
+  const res = await appClient.functions.invoke('getClientPortalData', { client_id: clientId });
   return res.data;
 }
 
@@ -111,11 +111,11 @@ export default function ClientPortal() {
     </div>
   );
 
-  const completed = milestones.filter(m => m.status === 'completed').length;
+  const completed = milestones?.filter(m => m.status === 'completed').length;
   const progress = milestones.length > 0 ? Math.round((completed / milestones.length) * 100) : 0;
 
   const grouped = stages.reduce((acc, stage) => {
-    acc[stage] = milestones.filter(m => m.stage === stage).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    acc[stage] = milestones?.filter(m => m.stage === stage).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
     return acc;
   }, {});
 

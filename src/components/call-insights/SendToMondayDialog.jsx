@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -31,7 +31,7 @@ export default function SendToMondayDialog({ open, onOpenChange, call, onSent })
     if (!open) return;
     setLoading(true);
     setError('');
-    base44.functions.invoke('sendCallToMonday', { action: 'get_options' })
+    appClient.functions.invoke('sendCallToMonday', { action: 'get_options' })
       .then(res => {
         if (res.data?.boards) {
           setOptions(res.data);
@@ -69,7 +69,7 @@ export default function SendToMondayDialog({ open, onOpenChange, call, onSent })
     setAutoFillReason('');
     setCurrentTimeline(null);
 
-    base44.functions.invoke('sendCallToMonday', {
+    appClient.functions.invoke('sendCallToMonday', {
       action: 'auto_fill',
       call_log_id: call.id,
       status_labels: statusCol?.labels || [],
@@ -130,7 +130,7 @@ export default function SendToMondayDialog({ open, onOpenChange, call, onSent })
           : undefined,
         assignee: peopleCol && assigneeId ? { col_id: peopleCol.id, user_id: assigneeId } : undefined,
       };
-      const res = await base44.functions.invoke('sendCallToMonday', payload);
+      const res = await appClient.functions.invoke('sendCallToMonday', payload);
       if (res.data?.ok) {
         toast.success('Sent to Monday.com!');
         onSent?.();

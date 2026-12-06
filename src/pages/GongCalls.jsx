@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,18 +20,18 @@ export default function GongCalls() {
 
   const { data: calls = [], isLoading } = useQuery({
     queryKey: ['gong-calls'],
-    queryFn: () => base44.entities.GongCall.list('-call_date'),
+    queryFn: () => appClient.entities.GongCall.list('-call_date'),
   });
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients'],
-    queryFn: () => base44.entities.Client.list(),
+    queryFn: () => appClient.entities.Client.list(),
   });
 
   const approveMutation = useMutation({
     mutationFn: async ({ callId, updates }) => {
-      const user = await base44.auth.me();
-      await base44.entities.GongCall.update(callId, {
+      const user = await appClient.auth.me();
+      await appClient.entities.GongCall.update(callId, {
         status: 'approved',
         approved_by: user.email,
         approved_date: new Date().toISOString(),
@@ -40,13 +40,13 @@ export default function GongCalls() {
       // Apply milestone updates
       if (updates.milestones) {
         for (const m of updates.milestones) {
-          await base44.entities.Milestone.update(m.milestone_id, { status: m.suggested_status });
+          await appClient.entities.Milestone.update(m.milestone_id, { status: m.suggested_status });
         }
       }
       
       // Apply client updates
       if (updates.client) {
-        await base44.entities.Client.update(updates.client.client_id, updates.client.updates);
+        await appClient.entities.Client.update(updates.client.client_id, updates.client.updates);
       }
     },
     onSuccess: () => {
@@ -59,7 +59,7 @@ export default function GongCalls() {
   });
 
   const rejectMutation = useMutation({
-    mutationFn: (callId) => base44.entities.GongCall.update(callId, { status: 'rejected' }),
+    mutationFn: (callId) => appClient.entities.GongCall.update(callId, { status: 'rejected' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['gong-calls'] });
       toast.success('Call rejected');

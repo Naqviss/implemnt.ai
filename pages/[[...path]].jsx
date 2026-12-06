@@ -6,6 +6,6 @@ const ClientApp = dynamic(() => import('@/App'), { ssr: false });
 export default function AppPage() {
   const { isReady } = useRouter();
 
-  // Let Next finish syncing the URL before Base44 removes the login token.
+  // Let Next finish syncing the URL before processing auth callbacks.
   return isReady ? <ClientApp /> : null;
 }

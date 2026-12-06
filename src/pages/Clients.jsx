@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import ClientCard from '../components/dashboard/ClientCard';
 import NewClientDialog from '../components/clients/NewClientDialog';
@@ -19,21 +19,16 @@ export default function Clients() {
   const { data: clients = [], isLoading } = useQuery({
     queryKey: ['clients', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.Client.filter({ tenant_id }, '-created_date'),
+    queryFn: () => appClient.entities.Client.filter({ tenant_id }, '-created_date'),
   });
 
   const createClientMutation = useMutation({
     mutationFn: async ({ clientData, milestones }) => {
-      const created = await base44.entities.Client.create({ ...clientData, tenant_id });
-      if (milestones?.length) {
-        const milestonesWithClient = milestones.map(m => ({
-          ...m,
-          client_id: created.id,
-          status: 'not_started',
-        }));
-        await base44.entities.Milestone.bulkCreate(milestonesWithClient);
-      }
-      return created;
+      const { data } = await appClient.functions.invoke('createClientProject', {
+        client: clientData, milestones: milestones || [],
+      });
+      if (data.error) throw new Error(data.error);
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });

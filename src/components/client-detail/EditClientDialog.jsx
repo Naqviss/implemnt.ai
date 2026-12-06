@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import MondayCRMPicker from '../clients/MondayCRMPicker';
 import { toast } from 'sonner';
 
@@ -19,7 +19,7 @@ export default function EditClientDialog({ client, open, onOpenChange, onSaved }
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    await base44.entities.Client.update(client.id, {
+    await appClient.entities.Client.update(client.id, {
       company_name: form.company_name,
       contact_name: form.contact_name,
       contact_email: form.contact_email,

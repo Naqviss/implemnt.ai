@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Circle, ChevronDown, ChevronUp, ArrowRight, Zap } from 'lucide-react';
 
@@ -46,24 +46,24 @@ const steps = [
 export default function OnboardingChecklist() {
   const [collapsed, setCollapsed] = useState(false);
 
-  const { data: me } = useQuery({ queryKey: ['me'], queryFn: () => base44.auth.me(), staleTime: 60000 });
+  const { data: me } = useQuery({ queryKey: ['me'], queryFn: () => appClient.auth.me(), staleTime: 60000 });
 
   const { data: mondayConnections = [] } = useQuery({
     queryKey: ['monday-connections-check', me?.email],
     enabled: !!me?.email,
-    queryFn: () => base44.entities.MondayConnection.filter({ user_email: me.email }),
+    queryFn: () => appClient.entities.MondayConnection.filter({ user_email: me.email }),
   });
   const { data: calendars = [] } = useQuery({
     queryKey: ['recall-calendars-check'],
-    queryFn: () => base44.entities.RecallCalendar.list(),
+    queryFn: () => appClient.entities.RecallCalendar.list(),
   });
   const { data: keywords = [] } = useQuery({
     queryKey: ['risk-keywords-check'],
-    queryFn: () => base44.entities.RiskKeyword.list('-created_date', 1),
+    queryFn: () => appClient.entities.RiskKeyword.list('-created_date', 1),
   });
   const { data: projects = [] } = useQuery({
     queryKey: ['clients-check'],
-    queryFn: () => base44.entities.Client.list('-created_date', 1),
+    queryFn: () => appClient.entities.Client.list('-created_date', 1),
   });
 
   const completed = {

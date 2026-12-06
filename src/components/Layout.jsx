@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Users, LogOut, Menu, X, Zap, Flag, Plug, Bot, ListTodo, Brain, LayoutTemplate } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { Button } from '@/components/ui/button';
 import ProductTour from './onboarding/ProductTour';
 
@@ -47,7 +47,7 @@ export default function Layout() {
   const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
-    base44.auth.me().then(user => {
+    appClient.auth.me().then(user => {
       if (user && !user.onboarding_tour_completed) {
         setTimeout(() => setShowTour(true), 800);
       }
@@ -95,7 +95,7 @@ export default function Layout() {
         </nav>
         <div className="p-3 border-t border-slate-100">
           <button
-            onClick={() => base44.auth.logout('/')}
+            onClick={() => appClient.auth.logout('/')}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700 w-full transition-all"
           >
             <LogOut className="w-4 h-4" />

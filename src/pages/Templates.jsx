@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Pencil, Loader2, LayoutTemplate, GripVertical, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,13 +32,13 @@ function TemplateEditor({ template, open, onOpenChange, onSaved, tenant_id }) {
     setForm(f => ({
       ...f,
       stage_order: f.stage_order.filter(s => s !== key),
-      default_milestones: f.default_milestones.filter(m => m.stage !== key),
+      default_milestones: f.default_milestones?.filter(m => m.stage !== key),
     }));
   };
 
   const addMilestone = () => {
     if (!newMilestone.title.trim() || !newMilestone.stage) return;
-    const ms = form.default_milestones.filter(m => m.stage === newMilestone.stage);
+    const ms = form.default_milestones?.filter(m => m.stage === newMilestone.stage);
     setForm(f => ({
       ...f,
       default_milestones: [...f.default_milestones, { ...newMilestone, sort_order: ms.length + 1 }],
@@ -47,7 +47,7 @@ function TemplateEditor({ template, open, onOpenChange, onSaved, tenant_id }) {
   };
 
   const removeMilestone = (idx) => {
-    setForm(f => ({ ...f, default_milestones: f.default_milestones.filter((_, i) => i !== idx) }));
+    setForm(f => ({ ...f, default_milestones: f.default_milestones?.filter((_, i) => i !== idx) }));
   };
 
   const handleSave = async () => {
@@ -55,9 +55,9 @@ function TemplateEditor({ template, open, onOpenChange, onSaved, tenant_id }) {
     if (form.stage_order.length === 0) return toast.error('Add at least one stage');
     setSaving(true);
     if (template?.id) {
-      await base44.entities.ProjectTemplate.update(template.id, form);
+      await appClient.entities.ProjectTemplate.update(template.id, form);
     } else {
-      await base44.entities.ProjectTemplate.create({ ...form, tenant_id });
+      await appClient.entities.ProjectTemplate.create({ ...form, tenant_id });
     }
     setSaving(false);
     toast.success('Template saved');
@@ -108,7 +108,7 @@ function TemplateEditor({ template, open, onOpenChange, onSaved, tenant_id }) {
             <div>
               <Label className="mb-2 block">Default Milestones</Label>
               {form.stage_order.map(stage => {
-                const items = form.default_milestones.filter(m => m.stage === stage);
+                const items = form.default_milestones?.filter(m => m.stage === stage);
                 return (
                   <div key={stage} className="mb-4">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">{stageLabel(stage)}</p>
@@ -166,11 +166,11 @@ export default function Templates() {
   const { data: templates = [], isLoading } = useQuery({
     queryKey: ['templates', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.ProjectTemplate.filter({ tenant_id }, '-created_date'),
+    queryFn: () => appClient.entities.ProjectTemplate.filter({ tenant_id }, '-created_date'),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.ProjectTemplate.delete(id),
+    mutationFn: (id) => appClient.entities.ProjectTemplate.delete(id),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['templates'] }); toast.success('Template deleted'); },
   });
 

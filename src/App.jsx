@@ -1,10 +1,11 @@
+import { useEffect } from 'react';
+import Login from './pages/Login';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
@@ -23,42 +24,26 @@ import ActionItems from './pages/ActionItems';
 import CallInsights from './pages/CallInsights';
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
-
-  // Allow unauthenticated access to the landing page
+  const { isLoadingAuth, isAuthenticated, navigateToLogin } = useAuth();
   const { pathname } = useLocation();
-  if (pathname === '/') {
-    return (
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="*" element={<PageNotFound />} />
-      </Routes>
-    );
-  }
+  const publicPath = ['/', '/login', '/privacy', '/clientportal'].includes(pathname.toLowerCase());
+  useEffect(() => {
+    if (!publicPath && !isLoadingAuth && !isAuthenticated) navigateToLogin();
+  }, [publicPath, isLoadingAuth, isAuthenticated, navigateToLogin]);
 
-  if (isLoadingPublicSettings || isLoadingAuth) {
+  if (!publicPath && isLoadingAuth) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
       </div>
     );
   }
-
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    } else if (authError.type === 'auth_required') {
-      // Only redirect to login for protected routes, not the public landing
-      if (window.location.pathname !== '/' && window.location.pathname !== '') {
-        navigateToLogin();
-        return null;
-      }
-    }
-  }
+  if (!publicPath && !isAuthenticated) return null;
 
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
       <Route path="/clientportal" element={<ClientPortal />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route element={<Layout />}>

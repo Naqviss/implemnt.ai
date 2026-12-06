@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Pencil, Loader2, Send, BarChart2, CheckCircle2, X, Mail, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -68,9 +68,9 @@ function ConfigEditor({ config, open, onOpenChange, onSaved, tenant_id }) {
     if (!form.data_points?.length) return toast.error('Select at least one data section');
     setSaving(true);
     if (config?.id) {
-      await base44.entities.ExecutiveSummaryConfig.update(config.id, form);
+      await appClient.entities.ExecutiveSummaryConfig.update(config.id, form);
     } else {
-      await base44.entities.ExecutiveSummaryConfig.create({ ...form, tenant_id });
+      await appClient.entities.ExecutiveSummaryConfig.create({ ...form, tenant_id });
     }
     setSaving(false);
     toast.success('Report configuration saved');
@@ -192,22 +192,22 @@ export default function ExecutiveSummary() {
   const { data: configs = [], isLoading } = useQuery({
     queryKey: ['exec-summary-configs', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.ExecutiveSummaryConfig.filter({ tenant_id }, '-created_date'),
+    queryFn: () => appClient.entities.ExecutiveSummaryConfig.filter({ tenant_id }, '-created_date'),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.ExecutiveSummaryConfig.delete(id),
+    mutationFn: (id) => appClient.entities.ExecutiveSummaryConfig.delete(id),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['exec-summary-configs'] }); toast.success('Report deleted'); },
   });
 
   const toggleEnabled = async (config) => {
-    await base44.entities.ExecutiveSummaryConfig.update(config.id, { enabled: !config.enabled });
+    await appClient.entities.ExecutiveSummaryConfig.update(config.id, { enabled: !config.enabled });
     queryClient.invalidateQueries({ queryKey: ['exec-summary-configs'] });
   };
 
   const sendNow = async (config) => {
     setSending(s => ({ ...s, [config.id]: true }));
-    const res = await base44.functions.invoke('sendExecutiveSummary', { config_id: config.id });
+    const res = await appClient.functions.invoke('sendExecutiveSummary', { config_id: config.id });
     setSending(s => ({ ...s, [config.id]: false }));
     if (res.data?.results?.length) {
       toast.success(`Report sent to ${config.recipients.length} recipient(s)`);

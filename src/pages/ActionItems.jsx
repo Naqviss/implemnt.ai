@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
-import { base44 } from '@/api/base44Client';
+import { appClient } from '@/api/appClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, XCircle, Send, Loader2, AlertTriangle, Bot, RefreshCw, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -120,26 +120,26 @@ export default function ActionItems() {
   const { data: actionItems = [], isLoading } = useQuery({
     queryKey: ['action-items', filter],
     queryFn: () => filter === 'all'
-      ? base44.entities.ActionItem.list('-created_date', 100)
-      : base44.entities.ActionItem.filter({ status: filter }, '-created_date', 100),
+      ? appClient.entities.ActionItem.list('-created_date', 100)
+      : appClient.entities.ActionItem.filter({ status: filter }, '-created_date', 100),
   });
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients-light', tenant_id],
     enabled: isReady,
-    queryFn: () => base44.entities.Client.filter({ tenant_id }, '-created_date', 100),
+    queryFn: () => appClient.entities.Client.filter({ tenant_id }, '-created_date', 100),
   });
 
   const { data: callLogs = [], isLoading: callLogsLoading } = useQuery({
     queryKey: ['call-logs-light'],
-    queryFn: () => base44.entities.CallLog.list('-call_date', 100),
+    queryFn: () => appClient.entities.CallLog.list('-call_date', 100),
   });
 
   const callOptions = callLogs.map(c => ({ id: c.id, label: c.title + (c.call_date ? ' · ' + format(new Date(c.call_date), 'MMM d, yyyy') : '') }));
 
   const handleApprove = async (id) => {
     setLoading(id);
-    await base44.entities.ActionItem.update(id, { status: 'approved' });
+    await appClient.entities.ActionItem.update(id, { status: 'approved' });
     queryClient.invalidateQueries({ queryKey: ['action-items'] });
     toast.success('Action item approved');
     setLoading(null);
@@ -147,7 +147,7 @@ export default function ActionItems() {
 
   const handleReject = async (id) => {
     setLoading(id);
-    await base44.entities.ActionItem.update(id, { status: 'rejected' });
+    await appClient.entities.ActionItem.update(id, { status: 'rejected' });
     queryClient.invalidateQueries({ queryKey: ['action-items'] });
     toast.success('Action item rejected');
     setLoading(null);
@@ -155,7 +155,7 @@ export default function ActionItems() {
 
   const handleSendToMonday = async (id) => {
     setLoading(id);
-    const res = await base44.functions.invoke('sendToMonday', { action_item_id: id });
+    const res = await appClient.functions.invoke('sendToMonday', { action_item_id: id });
     if (res.data?.success) {
       toast.success('Sent to Monday.com!');
       queryClient.invalidateQueries({ queryKey: ['action-items'] });
@@ -168,7 +168,7 @@ export default function ActionItems() {
   const handleTestMonday = async () => {
     setTestingMonday(true);
     setMondayTestResult(null);
-    const res = await base44.functions.invoke('testIntegration', { platform: 'monday' });
+    const res = await appClient.functions.invoke('testIntegration', { platform: 'monday' });
     if (res.data?.success) {
       const parts = [];
       if (res.data.user_name) parts.push(`Connected as ${res.data.user_name}`);
@@ -185,11 +185,11 @@ export default function ActionItems() {
     if (!selectedCallId) { toast.error('Please select a call'); return; }
     setAgentRunning(true);
     try {
-      const conv = await base44.agents.createConversation({
+      const conv = await appClient.agents.createConversation({
         agent_name: 'risk_action_agent',
         metadata: { name: `Analysis ${new Date().toISOString()}` },
       });
-      await base44.agents.addMessage(conv, {
+      await appClient.agents.addMessage(conv, {
         role: 'user',
         content: `Analyze call ID: ${selectedCallId} (type: call_log). Find all risk keyword matches in the transcript and create action items.`,
       });
