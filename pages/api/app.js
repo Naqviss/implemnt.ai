@@ -111,7 +111,8 @@ export default async function handler(req, res) {
         if (!object(client) || !Array.isArray(milestones) || milestones.length > 200 || milestones.some(item => !object(item))) {
           throw new ApiError(400, 'Invalid client project.');
         }
-        const clientPayload = await validatedPayload(workflows.entities, 'Client', client, user);
+        const clientPayload = await validatedPayload(
+          workflows.entities, 'Client', { ...client, project_owner: client.project_owner || user.email }, user);
         const milestonePayloads = await Promise.all(milestones.map(item =>
           validatedPayload(workflows.entities, 'Milestone', item, user)));
         const [project, ...children] = await rows(db.rpc('create_client_project', {

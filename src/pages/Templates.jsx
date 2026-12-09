@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTenant } from '@/lib/useTenant';
 import { appClient } from '@/api/appClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -232,6 +232,9 @@ export default function Templates() {
       <TemplateEditor
         template={editing}
         tenant_id={tenant_id}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onSaved={() => queryClient.invalidateQueries({ queryKey: ['templates'] })}
       />
     </div>
   );
